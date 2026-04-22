@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فهرس قسم الـ ENT - جامعة 21 سبتمبر</title>
+    
+    <!-- Dependencies (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide-react@latest"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            background-color: #F0F4F9;
+            min-height: 100vh;
+            background-image: radial-gradient(at 0% 0%, rgba(45, 101, 255, 0.03) 0px, transparent 50%);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+        .premium-card {
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            transition: all 0.2s ease;
+        }
+        .premium-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.05);
+        }
+        .glass-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(240, 244, 249, 0.8);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+        }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+        const { motion, AnimatePresence } = FramerMotion;
+
+        // --- البيانات ---
+        const lectures = [
+          { id: 1, title: "Anatomy & physiology of ear", doctor: "د.فؤاد شمسان", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/58", type: 'report' }, { label: "التسجيل", url: "https://t.me/september216thbatchENT/56", type: 'recording' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/55", type: 'materials' } ] },
+          { id: 2, title: "Symptomatology & examination & Assessment of Ear", doctor: "د.فؤاد شمسان", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/59", type: 'report' }, { label: "التسجيل", url: "https://t.me/september216thbatchENT/57", type: 'recording' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/55", type: 'materials' } ] },
+          { id: 3, title: "Otosclerosis, Otitic Barotrauma and Facial nerve", doctor: "د.حنان داؤود", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/75", type: 'report' }, { label: "التسجيل", url: "https://t.me/september216thbatchENT/60", type: 'recording' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/73", type: 'materials' } ] },
+          { id: 4, title: "Diseases of Inner ear and Anatomy & Physiology of Nose & PNS", doctor: "د.حنان داؤود", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/74", type: 'report' }, { label: "التسجيل", url: "https://t.me/september216thbatchENT/62", type: 'recording' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/73", type: 'materials' } ] },
+          { id: 5, title: "Diseases of External Ear", doctor: "د. ضياء السروري", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/77", type: 'report' }, { label: "التسجيل", url: "https://t.me/september216thbatchENT/63", type: 'recording' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/78", type: 'materials' } ] },
+          { id: 6, title: "Acute Otitis media", doctor: "د.زيد المراني", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/110", type: 'report' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/101", type: 'materials' }, { label: "صور اضافية", url: "https://t.me/september216thbatchENT/109", type: 'extra' } ] },
+          { id: 7, title: "Anatomy and physiology of the larynx", doctor: "د.خالد عثرب", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/87", type: 'report' }, { label: "التسجيل", url: "https://t.me/september216thbatchENT/79", type: 'recording' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/83", type: 'materials' } ] },
+          { id: 8, title: "Tracheostomy", doctor: "د.خالد عثرب", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/88", type: 'report' }, { label: "التسجيل", url: "https://t.me/september216thbatchENT/80", type: 'recording' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/84", type: 'materials' } ] },
+          { id: 9, title: "Diseases of Larynx", doctor: "د.سلوى الحمادي", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/89", type: 'report' }, { label: "التسجيل", url: "https://t.me/september216thbatchENT/81", type: 'recording' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/86", type: 'materials' } ] },
+          { id: 10, title: "Rhinosinusitis", doctor: "د.نجلاء المقالح", links: [ { label: "التقرير", url: "https://t.me/september216thbatchENT/91", type: 'report' }, { label: "التسجيل", url: "https://t.me/september216thbatchENT/90", type: 'recording' }, { label: "الملزمة", url: "https://t.me/september216thbatchENT/98", type: 'materials' } ] }
+        ];
+
+        // --- المكونات ---
+        const getIconConfig = (type) => ({
+          report: { icon: <lucideReact.FileText size={18} />, bg: 'bg-emerald-50 text-emerald-600', lbl: 'تقرير' },
+          recording: { icon: <lucideReact.Mic size={18} />, bg: 'bg-indigo-50 text-indigo-600', lbl: 'تسجيل' },
+          materials: { icon: <lucideReact.BookOpen size={18} />, bg: 'bg-blue-50 text-blue-600', lbl: 'ملزمة' },
+          default: { icon: <lucideReact.Folder size={18} />, bg: 'bg-slate-50 text-slate-600', lbl: 'محتوى' }
+        }[type] || { icon: <lucideReact.Folder size={18} />, bg: 'bg-slate-50 text-slate-600', lbl: 'محتوى' });
+
+        const SplashScreen = ({ onComplete }) => {
+          const [progress, setProgress] = useState(0);
+          useEffect(() => {
+            const timer = setInterval(() => {
+              setProgress(p => {
+                if (p >= 100) { clearInterval(timer); setTimeout(onComplete, 300); return 100; }
+                return p + 5; 
+              });
+            }, 30);
+            return () => clearInterval(timer);
+          }, []);
+
+          return (
+            <motion.div initial={{opacity:1}} exit={{opacity:0}} className="fixed inset-0 z-[1000] bg-white flex flex-col items-center justify-center p-8 text-center">
+              <div className="flex gap-4 items-center mb-8 relative">
+                <motion.div animate={{y:[0,-4,0]}} transition={{duration:3, repeat:Infinity}} className="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shadow-sm"><lucideReact.Ear size={24}/></motion.div>
+                <motion.div animate={{scale:[1,1.02,1]}} transition={{duration:2, repeat:Infinity}} className="w-16 h-16 bg-[#2D65FF] text-white rounded-2xl flex items-center justify-center shadow-lg relative -top-2"><lucideReact.Stethoscope size={32}/></motion.div>
+                <motion.div animate={{y:[0,4,0]}} transition={{duration:3, repeat:Infinity, delay:0.5}} className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center shadow-sm"><lucideReact.Wind size={24}/></motion.div>
+              </div>
+              <h1 className="text-xl font-bold text-slate-800 mb-1">جامعة 21 سبتمبر</h1>
+              <p className="text-[#2D65FF] font-semibold text-sm mb-6">كلية الطب البشري</p>
+              <div className="w-40 h-1 bg-slate-100 rounded-full overflow-hidden">
+                <motion.div className="h-full bg-[#2D65FF]" initial={{width:0}} animate={{width:`${progress}%`}} />
+              </div>
+            </motion.div>
+          );
+        };
+
+        function App() {
+          const [ready, setReady] = useState(false);
+          const [search, setSearch] = useState('');
+          
+          const filteredItems = useMemo(() => 
+            lectures.filter(l => l.title.toLowerCase().includes(search.toLowerCase()) || l.doctor.includes(search))
+          , [search]);
+
+          return (
+            <div className="min-h-screen">
+              <AnimatePresence>{!ready && <SplashScreen onComplete={() => setReady(true)} />}</AnimatePresence>
+              {ready && (
+                <motion.div initial={{opacity:0}} animate={{opacity:1}} className="max-w-xl mx-auto">
+                  <header className="glass-header px-6 py-5">
+                    <div className="flex items-center gap-3 mb-6">
+                      <div className="w-10 h-10 bg-[#2D65FF] text-white rounded-xl shadow-md shadow-blue-200 flex items-center justify-center"><lucideReact.Stethoscope size={20}/></div>
+                      <div>
+                        <h1 className="text-lg font-bold text-slate-800 leading-none mb-1">جامعة 21 سبتمبر</h1>
+                        <p className="text-[10px] font-black text-[#2D65FF] opacity-60 uppercase tracking-widest">فهرس ENT • الدفعة 6</p>
+                      </div>
+                    </div>
+                    <div className="relative group">
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors"><lucideReact.Search size={18} /></div>
+                      <input type="text" placeholder="ابحث عن محاضرة أو طبيب..." value={search} onChange={e => setSearch(e.target.value)}
+                             className="w-full bg-white border border-slate-200 rounded-[1.5rem] py-4 pr-12 pl-6 text-sm outline-none focus:ring-[8px] focus:ring-blue-500/5 transition-all font-semibold shadow-sm" />
+                    </div>
+                  </header>
+
+                  <main className="px-5 pt-8 pb-10">
+                    <div className="mb-8 p-6 bg-[#2D65FF] rounded-[2rem] text-white flex justify-between items-center shadow-xl shadow-blue-500/10">
+                      <div>
+                        <h2 className="text-xl font-black mb-0.5 leading-tight">دفعة سبتمبر الـ 6</h2>
+                        <p className="text-[11px] font-bold opacity-80 uppercase">مركز المحاضرات - كلية الطب</p>
+                      </div>
+                      <lucideReact.BookOpen className="opacity-30 w-10 h-10" />
+                    </div>
+
+                    <div className="space-y-6">
+                      {filteredItems.map((lecture, i) => (
+                        <motion.div key={lecture.id} initial={{opacity:0, y:12}} animate={{opacity:1, y:0}} transition={{delay: i*0.03}} className="premium-card rounded-[2rem] p-6">
+                          <div className="mb-5">
+                            <span className="text-[9px] font-black bg-[#2D65FF] text-white px-3 py-1 rounded-lg mb-2 inline-block">محاضرة {lecture.id}</span>
+                            <h4 className="text-md font-black text-slate-800 leading-tight mb-1">{lecture.title}</h4>
+                            <p className="text-[11px] font-bold text-slate-400 uppercase">د. {lecture.doctor}</p>
+                          </div>
+                          <div className="grid grid-cols-2 gap-3">
+                            {lecture.links.map((link, idx) => {
+                              const cfg = getIconConfig(link.type);
+                              return (
+                                <motion.a whileTap={{scale:0.95}} key={idx} href={link.url} target="_blank" className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50/50 hover:bg-white border border-transparent hover:border-blue-100 transition-all group">
+                                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform ${cfg.bg}`}>{cfg.icon}</div>
+                                  <div className="min-w-0">
+                                    <span className="text-[8px] font-black text-slate-300 block mb-1 uppercase tracking-wider">{cfg.lbl}</span>
+                                    <span className="text-[11px] font-black text-slate-700 truncate block group-hover:text-blue-600">{link.label}</span>
+                                  </div>
+                                </motion.a>
+                              );
+                            })}
+                          </div>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </main>
+                </motion.div>
+              )}
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
